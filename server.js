@@ -334,7 +334,6 @@ function serveStatic(res, file, type, extra) {
   res.end(data);
 }
 const page = (res, file) => { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' }); res.end(fs.readFileSync(path.join(__dirname, file))); };
-const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><path d="M32 6c3 9 15 15 15 30a15 15 0 0 1-30 0c0-6 3-10 6-13 0 5 3 7 5 7-2-9 0-17 4-24z" fill="#fff"/><path d="M32 32c2 4 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 3-7 0 3 2 3 3 3-1-4-1-6 1-9z" fill="#8a8a8a"/></svg>';
 const CORS = { 'Access-Control-Allow-Origin': '*' };
 
 const server = http.createServer(async (req, res) => {
@@ -363,7 +362,8 @@ const server = http.createServer(async (req, res) => {
     if (mm) return serveStatic(res, path.join(META_DIR, mm[1] + '.json'), 'application/json; charset=utf-8', CORS);
     mm = /^\/images\/([a-f0-9]{16})\.(png|jpg|gif|webp)$/.exec(p);
     if (mm) return serveStatic(res, path.join(IMG_DIR, mm[1] + '.' + mm[2]), IMG_MIME[mm[2]], CORS);
-    if (p === '/favicon.svg' || p === '/favicon.ico') { res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=3600' }); return res.end(FAVICON); }
+    const icon = { '/logo.svg': ['logo.svg', 'image/svg+xml'], '/favicon.svg': ['icon.svg', 'image/svg+xml'], '/favicon.ico': ['favicon.ico', 'image/x-icon'], '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'] }[p];
+    if (icon) return serveStatic(res, path.join(__dirname, icon[0]), icon[1], { 'Cache-Control': 'public, max-age=3600' });
     return send(res, 404, 'Not found');
   } catch (e) {
     console.error(e);
